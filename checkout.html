@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الطلب | قعدة ورق</title>
+    <style>
+        :root {
+            --primary-gold: #c5a059;
+            --bg-dark: #0a0a0a;
+            --card-bg: #161616;
+            --text-main: #e0e0e0;
+            --shadow-gold: rgba(197, 160, 89, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .checkout-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--primary-gold);
+            box-shadow: 0 0 20px var(--shadow-gold);
+        }
+
+        h2 { color: var(--primary-gold); text-align: center; margin-bottom: 30px; }
+        h3 { color: var(--primary-gold); border-bottom: 1px solid #333; padding-bottom: 10px; margin-top: 25px; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--primary-gold); }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+
+        input:focus { border-color: var(--primary-gold); outline: none; background: rgba(255,255,255,0.1); }
+
+        .address-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .payment-option {
+            background: rgba(197, 160, 89, 0.1);
+            border: 1px solid var(--primary-gold);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .confirm-btn {
+            background: var(--primary-gold);
+            color: black;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: var(--transition);
+        }
+
+        .confirm-btn:hover { filter: brightness(1.2); transform: scale(1.02); }
+
+        /* المود الفاتح */
+        .light-mode {
+            --bg-dark: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --shadow-gold: rgba(197, 160, 89, 0.1);
+        }
+
+        .light-mode input, .light-mode textarea {
+            background: #fff;
+            border: 1px solid #ccc;
+            color: #1a1a1a;
+        }
+
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #888; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="checkout-container">
+    <h2 id="checkout-title">بيانات الشحن والدفع</h2>
+    
+    <form id="payment-form">
+        <div class="form-group">
+            <label id="label-name" for="name">الاسم بالكامل</label>
+            <input type="text" id="name" required>
+        </div>
+
+        <div class="form-group">
+            <label id="label-phone" for="phone">رقم الهاتف</label>
+            <input type="tel" id="phone" required>
+        </div>
+
+        <h3 id="shipping-title">عنوان التوصيل</h3>
+        
+        <div class="form-group">
+            <label id="label-address">اسم الشارع / الكمباوند</label>
+            <textarea id="address-input" rows="2"></textarea>
+        </div>
+
+        <div class="address-grid">
+            <div class="form-group">
+                <label id="label-building">العمارة</label>
+                <input type="text" id="building-input">
+            </div>
+            <div class="form-group">
+                <label id="label-floor">الدور</label>
+                <input type="text" id="floor-input">
+            </div>
+            <div class="form-group">
+                <label id="label-apartment">الشقة</label>
+                <input type="text" id="apartment-input">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label id="label-area">المنطقة / المدينة</label>
+            <input type="text" id="area-input" required>
+        </div>
+
+        <h3 id="payment-title">طريقة الدفع</h3>
+        <div class="payment-option">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span style="font-size: 24px;">💵</span>
+                <div>
+                    <strong id="cod-text">الدفع عند الاستلام</strong>
+                    <div style="font-size: 12px; opacity: 0.8;" id="cod-desc">يتم دفع الحساب للمندوب يداً بيد عند استلام الطلب</div>
+                </div>
+            </div>
+            <input type="radio" name="payment" value="COD" checked style="display: none;">
+        </div>
+        
+        <button type="submit" id="confirm-btn" class="confirm-btn">تأكيد الطلب</button>
+    </form>
+
+    <a href="product-skrew.html" id="back-link" class="back-link">الرجوع للمنتج</a>
+</div>
+
+
+<script>
+    const dictionary = {
+        ar: { 
+            "checkout-title": "بيانات الشحن والدفع",
+            "label-name": "الاسم بالكامل",
+            "name": "ادخل اسمك الثلاثي",
+            "label-phone": "رقم الهاتف",
+            "phone": "01xxxxxxxxx",
+            "shipping-title": "عنوان التوصيل",
+            "label-address": "اسم الشارع / الكمباوند",
+            "address-input": "مثال: شارع التسعين، التجمع الخامس",
+            "label-building": "العمارة",
+            "building-input": "رقم",
+            "label-floor": "الدور",
+            "floor-input": "رقم",
+            "label-apartment": "الشقة",
+            "apartment-input": "رقم",
+            "label-area": "المنطقة / المدينة",
+            "area-input": "مثال: المعادي، القاهرة",
+            "payment-title": "طريقة الدفع",
+            "cod-text": "الدفع عند الاستلام",
+            "cod-desc": "يتم دفع الحساب للمندوب يداً بيد عند استلام الطلب",
+            "confirm-btn": "تأكيد الطلب",
+            "back-link": "الرجوع للمنتج"
+        },
+        en: {
+            "checkout-title": "Shipping & Payment Details", 
+            "label-name": "Full Name",
+            "name": "Enter your full name",
+            "label-phone": "Phone Number",
+            "phone": "01xxxxxxxxx",
+            "shipping-title": "Shipping Address",
+            "label-address": "Street Name / Compound",
+            "address-input": "e.g. 90th Street, Fifth Settlement",
+            "label-building": "Building",
+            "building-input": "No.",
+            "label-floor": "Floor",
+            "floor-input": "No.",
+            "label-apartment": "Apartment",
+            "apartment-input": "No.",
+            "label-area": "Area / City",
+            "area-input": "e.g. Maadi, Cairo",
+            "payment-title": "Payment Method",
+            "cod-text": "Cash on Delivery",
+            "cod-desc": "Pay in cash to the courier upon receiving your order",
+            "confirm-btn": "Confirm Order",
+            "back-link": "Back to Product"
+        }
+    };
+
+    function applyLanguage(lang) {
+        const data = dictionary[lang];
+        for (let key in data) {
+            const element = document.getElementById(key);
+            if (element) {
+                // إذا كان العنصر input أو textarea نترجم الـ placeholder
+                if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
+                    element.placeholder = data[key];
+                } else {
+                    // غير ذلك نترجم النص الداخلي
+                    element.innerText = data[key];
+                }
+            }
+        }
+        document.getElementById('main-html').dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('main-html').lang = lang;
+        localStorage.setItem('lang', lang);
+    }
+
+    async function submitOrder(e) {
+     if(e) e.preventDefault(); 
+
+     // جلب القيم من الفورم
+    const customerName = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const street = document.getElementById('address-input').value; // الشارع
+    const building = document.getElementById('building-input').value;
+    const floor = document.getElementById('floor-input').value;
+    const apartment = document.getElementById('apartment-input').value;
+    const area = document.getElementById('area-input').value;
+
+    // حفظ كل قطعة بيانات لوحدها في localStorage
+    localStorage.setItem('temp_name', customerName);
+    localStorage.setItem('temp_phone', phone);
+    localStorage.setItem('temp_street', street);
+    localStorage.setItem('temp_building', building);
+    localStorage.setItem('temp_floor', floor);
+    localStorage.setItem('temp_apartment', apartment);
+    localStorage.setItem('temp_area', area);
+
+     const orderObj = {
+        customerName: customerName,
+        phone: phone,
+        address: document.getElementById('address-input').value,
+        buildingDetails: `عمارة:${document.getElementById('building-input').value}, دور:${document.getElementById('floor-input').value}`,
+        area: area,
+        totalAmount: 425,
+        paymentMethod: "COD"
+       };
+
+     try {
+        // نبعت للباك إيند أولاً
+        const response = await fetch('/api/orders/create', { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderObj)
+        });
+
+        if (response.ok) {
+            // الخطوة السحرية: حفظ البيانات في جهاز العميل عشان صفحة النجاح تقرأها
+            localStorage.setItem('temp_name', customerName);
+    localStorage.setItem('temp_phone', phone);
+    localStorage.setItem('temp_street', street);
+    localStorage.setItem('temp_building', building);
+    localStorage.setItem('temp_floor', floor);
+    localStorage.setItem('temp_apartment', apartment);
+    localStorage.setItem('temp_area', area);
+            // دلوقتي نحوله لصفحة النجاح
+            window.location.href = "order-success.html"; 
+        } else {
+            alert("هناك مشكلة في السيرفر");
+        }
+    } catch (error) {
+        // ملاحظة: لو أنت شغال Front-end بس حالياً والسيرفر مش شغال، 
+        // ممكن تنقل السطور الثلاثة بتوع الـ setItem وتجرب التحويل مباشرة
+        console.log("السيرفر غير متصل، سيتم التحويل للتجربة فقط");
+        localStorage.setItem('temp_name', customerName);
+        localStorage.setItem('temp_phone', phone);
+        localStorage.setItem('temp_address', area);
+        window.location.href = "order-success.html";
+    }
+    }
+
+    function applySavedTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-mode');
+        } else {
+            document.body.classList.remove('light-mode');
+        }
+    }
+
+    window.onload = function() {
+        applySavedTheme();
+        const savedLang = localStorage.getItem('lang') || 'ar';
+        applyLanguage(savedLang);
+
+        const form = document.getElementById('payment-form');
+        if(form) {
+            form.onsubmit = submitOrder;
+        }
+    };
+</script>
+
+</body>
+</html>

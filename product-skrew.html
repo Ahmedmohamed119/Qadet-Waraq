@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج | قعدة ورق</title>
+    <style>
+        :root {
+            --primary-gold: #c5a059;
+            --bg-dark: #0a0a0a;
+            --card-bg: #161616;
+            --text-main: #e0e0e0;
+            --shadow-gold: rgba(197, 160, 89, 0.3);
+        }
+
+        /* Light Mode */
+        .light-mode {
+            --bg-dark: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --shadow-gold: rgba(197, 160, 89, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            transition: 0.3s;
+        }
+
+        .product-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            max-width: 1000px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--primary-gold);
+            box-shadow: 0 0 25px var(--shadow-gold);
+            margin: 50px auto;
+        }
+
+        .product-visual img { width: 100%; max-width: 380px; border-radius: 15px; border: 2px solid var(--primary-gold); }
+        .product-info { flex: 1; min-width: 300px; }
+        .price { font-size: 24px; font-weight: bold; color: var(--primary-gold); margin: 15px 0; }
+        
+        .purchase-section { display: flex; align-items: center; gap: 15px; margin-top: 20px; }
+        .purchase-section input { width: 60px; padding: 10px; background: #000; color: #fff; border: 1px solid var(--primary-gold); border-radius: 5px; }
+        
+        .buy-btn { background: var(--primary-gold); color: #000; border: none; padding: 12px 30px; font-weight: bold; border-radius: 8px; cursor: pointer; flex-grow: 1; }
+        
+        .back-btn { display: inline-block; margin: 20px; color: var(--primary-gold); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body id="main-body">
+    <div class="nav-controls">
+        <div class="cart-icon-container" onclick="toggleCart()" style="position: relative; cursor: pointer; font-size: 20px;">
+    <span id="cart-count" style="position: absolute; top: -10px; right: -10px; background: var(--primary-gold); color: black; border-radius: 50%; padding: 2px 6px; font-size: 12px; font-weight: bold;">0</span>
+    🛒
+</div>
+    </div>
+
+    <a href="ahmed.html" class="back-btn" id="back-link">← العودة للمتجر</a>
+
+    <div class="product-container">
+        <div class="product-visual">
+            <img src="img/001_HP-51.jpeg" alt="Game Edition">
+        </div>
+
+        <div class="product-info">
+            <h1 id="prod-name">سكرو الفتوة (إصدار الحارة)</h1>
+            <div class="price" id="prod-price">السعر: 250 جنيه</div>
+            <p class="description" id="prod-desc">نسخة مميزة تحتوي على شخصيات إضافية وأجواء الحارة المصرية الأصلية.</p>
+
+            <div class="purchase-section">
+                <div style="display:flex; flex-direction:column;">
+                    <label id="qty-label" style="font-size:12px;">الكمية</label>
+                    <input type="number" value="1" min="1">
+                </div>
+                <a href="checkout.html" style="text-decoration: none;">
+                    <button class="buy-btn" id="buy-now-btn">اشتري الآن</button>
+   
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-sidebar" style="position: fixed; top: 0; left: -350px; width: 300px; height: 100%; background: var(--card-bg); border-right: 2px solid var(--primary-gold); z-index: 2000; transition: 0.5s; padding: 20px; box-shadow: 5px 0 15px rgba(0,0,0,0.5); color: var(--text-main);">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 id="cart-title-side">سلة المشتريات</h3>
+        <button onclick="toggleCart()" style="background: none; border: none; color: var(--primary-gold); font-size: 25px; cursor: pointer;">✕</button>
+    </div>
+    <hr style="border: 0; border-top: 1px solid var(--primary-gold); margin: 15px 0;">
+    <div id="cart-items" style="max-height: 70vh; overflow-y: auto;">
+        </div>
+    <div style="position: absolute; bottom: 20px; width: 85%;">
+        <h4 id="total-text">الإجمالي: 0 ج.م</h4>
+        <button class="order-btn" style="width: 100%;" onclick="goToPayment()">الذهاب للدفع</button>
+    </div>
+</div>
+
+    <script>
+    // 1. قاموس نصوص صفحة المنتج (تأكد أن الـ IDs في الـ HTML مطابقة لهذه الأسماء)
+    const dictionary = {
+        ar: {
+            back: "← العودة للمتجر",
+            name: "سكرو الفتوة (إصدار الحارة)",
+            price: "السعر: 250 جنيه",
+            desc: "نسخة مميزة تحتوي على شخصيات إضافية وأجواء الحارة المصرية الأصلية.",
+            qty: "الكمية",
+            btn: "اشتري الآن"
+        },
+        en: {
+            back: "← Back to Store",
+            name: "Skrew Fatuwa (Alley Edition)",
+            price: "Price: 250 EGP",
+            desc: "A premium edition featuring extra characters and authentic Egyptian vibes.",
+            qty: "Quantity",
+            btn: "Buy Now"
+        }
+    };
+
+    // 2. دالة تطبيق الإعدادات (اللغة والمود)
+    function applySettings() {
+        // --- أولاً: التعامل مع المود (Light/Dark) ---
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-mode');
+        } else {
+            document.body.classList.remove('light-mode');
+        }
+
+        // --- ثانياً: التعامل مع اللغة ---
+        const savedLang = localStorage.getItem('lang') || 'ar';
+        const htmlElement = document.documentElement; // أفضل من البحث عن ID لوسم الـ html
+        
+        htmlElement.lang = savedLang;
+        htmlElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr';
+        
+        // جلب نصوص اللغة المختارة
+        const data = dictionary[savedLang];
+        
+        // تحديث كل عنصر في الصفحة بناءً على الـ ID بتاعه
+        if(document.getElementById('back-link')) document.getElementById('back-link').innerText = data.back;
+        if(document.getElementById('prod-name')) document.getElementById('prod-name').innerText = data.name;
+        if(document.getElementById('prod-price')) document.getElementById('prod-price').innerText = data.price;
+        if(document.getElementById('prod-desc')) document.getElementById('prod-desc').innerText = data.desc;
+        if(document.getElementById('qty-label')) document.getElementById('qty-label').innerText = data.qty;
+        if(document.getElementById('buy-now-btn')) document.getElementById('buy-now-btn').innerText = data.btn;
+    }
+    // تشغيل الدالة فور تحميل الصفحة تماماً
+    window.addEventListener('DOMContentLoaded', applySettings);
+
+    // 1. تحميل السلة من الذاكرة أو إنشاء واحدة فاضية
+let cart = JSON.parse(localStorage.getItem('cartData')) || [];
+
+// 2. دالة فتح وقفل السلة
+function toggleCart() {
+    const sidebar = document.getElementById('cart-sidebar');
+    if (sidebar.style.left === '0px') {
+        sidebar.style.left = '-350px';
+    } else {
+        sidebar.style.left = '0px';
+        renderCart(); // تحديث الشكل أول ما تفتح
+    }
+}
+
+// 3. دالة إضافة منتج (تستخدم في أزرار الشراء)
+function addToCart(name, price) {
+    const item = { name, price };
+    cart.push(item);
+    saveAndRefresh();
+}
+
+// 4. حفظ البيانات وتحديث الشاشة
+function saveAndRefresh() {
+    localStorage.setItem('cartData', JSON.stringify(cart));
+    renderCart();
+}
+
+// 5. عرض المنتجات داخل السلة
+function renderCart() {
+    const cartItems = document.getElementById('cart-items');
+    const totalText = document.getElementById('total-text');
+    const cartCount = document.getElementById('cart-count');
+    const isAr = document.getElementById('main-html').lang === 'ar';
+    
+    cartItems.innerHTML = '';
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        total += item.price;
+        cartItems.innerHTML += `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; border: 1px solid #333;">
+                <div style="font-size: 14px;">
+                    <div>${item.name}</div>
+                    <div style="color: var(--primary-gold);">${item.price} ج.م</div>
+                </div>
+                <button onclick="removeFromCart(${index})" style="background:none; border:none; color:#ff4444; cursor:pointer; font-size: 18px;">🗑️</button>
+            </div>
+        `;
+    });
+
+    cartCount.innerText = cart.length;
+    totalText.innerText = (isAr ? "الإجمالي: " : "Total: ") + total + (isAr ? " ج.م" : " EGP");
+}
+
+// 6. مسح منتج من السلة
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    saveAndRefresh();
+}
+
+// 7. دالة زرار الدفع (للمستقبل)
+function goToPayment() {
+    alert(document.getElementById('main-html').lang === 'ar' ? "جاري تحويلك لبوابة الدفع..." : "Redirecting to payment gateway...");
+}
+
+// تشغيل التحديث فور تحميل الصفحة لضمان ظهور عدد المنتجات
+window.addEventListener('load', renderCart);
+</script>
+</body>
+</html>

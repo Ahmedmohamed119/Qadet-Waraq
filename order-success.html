@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">تم تأكيد طلبك | قعدة ورق</title>
+    <style>
+        :root {
+            --primary-gold: #c5a059;
+            --bg-dark: #0a0a0a;
+            --card-bg: #161616;
+            --text-main: #e0e0e0;
+            --success-green: #28a745;
+            --transition: all 0.3s ease;
+        }
+
+        .light-mode {
+            --bg-dark: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .success-container {
+            max-width: 500px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--primary-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .icon-box {
+            font-size: 60px;
+            color: var(--success-green);
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--primary-gold); margin-bottom: 10px; }
+        p { margin-bottom: 25px; line-height: 1.6; }
+
+        .order-summary {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: right;
+            margin-bottom: 30px;
+            border-right: 4px solid var(--primary-gold);
+        }
+
+        .light-mode .order-summary { background: #f9f9f9; }
+
+        .summary-item { margin-bottom: 10px; font-size: 14px; }
+        .summary-item strong { color: var(--primary-gold); }
+
+        .home-btn {
+            display: inline-block;
+            background: var(--primary-gold);
+            color: black;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .home-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+    </style>
+</head>
+<body>
+
+<div class="success-container">
+    <div class="icon-box">✓</div>
+    <h2 id="success-msg">تم استلام طلبك بنجاح!</h2>
+    <p id="sub-msg">شكراً لثقتك في قعدة ورق. سيتم التواصل معك قريباً لتأكيد الشحن.</p>
+
+   <div class="order-summary">
+    <div class="summary-item"><strong id="sum-name">الاسم:</strong> <span id="display-name">---</span></div>
+    <div class="summary-item"><strong id="sum-phone">الهاتف:</strong> <span id="display-phone">---</span></div>
+    
+    <div style="margin-top: 10px; border-top: 1px solid rgba(197, 160, 89, 0.2); padding-top: 10px;">
+        <div class="summary-item"><strong id="sum-address">الشارع/الكمباوند:</strong> <span id="display-street">---</span></div>
+        <div class="summary-item">
+            <strong id="sum-details">التفاصيل:</strong> 
+            <span id="display-build">---</span>، 
+            <span id="display-floor">---</span>، 
+            <span id="display-apt">---</span>
+        </div>
+        <div class="summary-item"><strong id="sum-area">المنطقة:</strong> <span id="display-area">---</span></div>
+    </div>
+</div>
+    <a href="index.html" class="home-btn" id="home-link">العودة للرئيسية</a>
+</div>
+
+
+<script>
+    const dictionary = {
+        ar: {
+            "page-title": "تم تأكيد طلبك | قعدة ورق",
+            "success-msg": "تم استلام طلبك بنجاح!",
+            "sub-msg": "شكراً لثقتك في قعدة ورق. سيتم التواصل معك قريباً لتأكيد الشحن خلال 5 أيام عمل.",
+            "sum-name": "الاسم:",
+            "sum-phone": "الهاتف:",
+            "sum-address": "العنوان:",
+            "sum-total": "الإجمالي:",
+            "home-link": "العودة للرئيسية"
+        },
+        en: {
+            "page-title": "Order Confirmed | Qa'da Waraq",
+            "success-msg": "Order Received Successfully!",
+            "sub-msg": "Thank you for choosing Qa'da Waraq. We will contact you soon to confirm shipping within 5 business days.",
+            "sum-name": "Name:",
+            "sum-phone": "Phone:",
+            "sum-address": "Address:",
+            "sum-total": "Total:",
+            "home-link": "Back to Home"
+        }
+    };
+
+    function applyLanguage(lang) {
+        const data = dictionary[lang];
+        for (let key in data) {
+            const el = document.getElementById(key);
+            if (el) el.innerText = data[key];
+        }
+        document.getElementById('main-html').dir = lang === 'ar' ? 'rtl' : 'ltr';
+    }
+
+    function applySavedTheme() {
+        if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+    }
+
+    // حركة ذكية: هنجيب البيانات اللي العميل لسه كاتبها من الـ SessionStorage أو نبعتها في الرابط
+    window.onload = function() {
+        applySavedTheme();
+        const lang = localStorage.getItem('lang') || 'ar';
+        applyLanguage(lang);
+
+        // هنجيب البيانات اللي المفروض نكون حفظناها "مؤقتاً" قبل التحويل
+        const name = localStorage.getItem('temp_name');
+        const phone = localStorage.getItem('temp_phone');
+        const address = localStorage.getItem('temp_address');
+
+        // نعرضها في المكان المخصص
+        if(name) document.getElementById('display-name').innerText = name;
+        if(phone) document.getElementById('display-phone').innerText = phone;
+        if(address) document.getElementById('display-address').innerText = address;
+        
+    };
+
+    window.onload = function() {
+    applySavedTheme();
+    const lang = localStorage.getItem('lang') || 'ar';
+    applyLanguage(lang);
+
+    // جلب البيانات التفصيلية من localStorage
+    document.getElementById('display-name').innerText = localStorage.getItem('temp_name') || "---";
+    document.getElementById('display-phone').innerText = localStorage.getItem('temp_phone') || "---";
+    document.getElementById('display-street').innerText = localStorage.getItem('temp_street') || "---";
+    document.getElementById('display-build').innerText = (lang === 'ar' ? "عمارة " : "Bldg: ") + (localStorage.getItem('temp_building') || "-");
+    document.getElementById('display-floor').innerText = (lang === 'ar' ? "دور " : "Floor: ") + (localStorage.getItem('temp_floor') || "-");
+    document.getElementById('display-apt').innerText = (lang === 'ar' ? "شقة " : "Apt: ") + (localStorage.getItem('temp_apartment') || "-");
+    document.getElementById('display-area').innerText = localStorage.getItem('temp_area') || "---";
+};
+</script>
+
+</body>
+</html>
